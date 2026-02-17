@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use crate::gl_manager::GlManager;
 use notan_app::WindowConfig;
 use notan_app::{CursorIcon, WindowBackend};
-use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
+use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition, PhysicalSize};
 use winit::event_loop::ActiveEventLoop;
 use winit::window::Fullscreen::Borderless;
 use winit::window::{CursorGrabMode, CursorIcon as WCursorIcon, Icon, Window, WindowLevel};
@@ -243,6 +243,12 @@ fn load_icon_from_data(data: &'static [u8]) -> Icon {
 
 impl WinitWindowBackend {
     pub(crate) fn new(config: WindowConfig, event_loop: &ActiveEventLoop) -> Result<Self, String> {
+        let size: winit::dpi::Size = if config.high_dpi {
+            PhysicalSize::new(config.width, config.height).into()
+        } else {
+            LogicalSize::new(config.width, config.height).into()
+        };
+
         let level = if config.always_on_top {
             WindowLevel::AlwaysOnTop
         } else {
@@ -250,7 +256,7 @@ impl WinitWindowBackend {
         };
         let mut builder = Window::default_attributes()
             .with_title(&config.title)
-            .with_inner_size(LogicalSize::new(config.width, config.height))
+            .with_inner_size(size)
             .with_maximized(config.maximized)
             .with_resizable(config.resizable)
             .with_transparent(config.transparent)
@@ -290,11 +296,21 @@ impl WinitWindowBackend {
         }
 
         if let Some((w, h)) = config.min_size {
-            builder = builder.with_min_inner_size(LogicalSize::new(w, h));
+            let size: winit::dpi::Size = if config.high_dpi {
+                PhysicalSize::new(w, h).into()
+            } else {
+                LogicalSize::new(w, h).into()
+            };
+            builder = builder.with_min_inner_size(size);
         }
 
         if let Some((w, h)) = config.max_size {
-            builder = builder.with_max_inner_size(LogicalSize::new(w, h));
+            let size: winit::dpi::Size = if config.high_dpi {
+                PhysicalSize::new(w, h).into()
+            } else {
+                LogicalSize::new(w, h).into()
+            };
+            builder = builder.with_max_inner_size(size);
         }
 
         if let Some((x, y)) = config.position {
@@ -312,7 +328,7 @@ impl WinitWindowBackend {
                 (clamped_position.0, clamped_position.1)
             };
 
-            builder = builder.with_position(LogicalPosition::new(safe_x as f64, safe_y as f64));
+            builder = builder.with_position(PhysicalPosition::new(safe_x as f64, safe_y as f64));
         }
 
         let gl_manager = GlManager::new(builder, event_loop, &config)?;
@@ -330,7 +346,7 @@ impl WinitWindowBackend {
             gl_manager.set_cursor_hittest(false)?;
         }
 
-        let scale_factor = gl_manager.scale_factor();
+        let scale_factor = if config.high_dpi { 1.0 } else { gl_manager.scale_factor() };
         if config.fullscreen {
             gl_manager.set_fullscreen(config.fullscreen);
         }

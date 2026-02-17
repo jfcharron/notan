@@ -116,17 +116,10 @@ impl LoadState {
     fn load(mut self, event_loop: &ActiveEventLoop) -> Result<RunState, String> {
         let backend: &mut WinitBackend = self.app_loader.backend().downcast_mut().unwrap();
         let win = WinitWindowBackend::new(self.window_config, event_loop)?;
+        let dpi_scale = win.scale_factor;
         backend.window = Some(win);
-        let mut app_runner = self.app_loader.load()?;
-        let backend: &mut WinitBackend = app_runner.app_mut().backend().unwrap();
-        let dpi_scale = backend
-            .window
-            .as_mut()
-            .unwrap()
-            .window()
-            .current_monitor()
-            .as_ref()
-            .map_or(1.0, |m| m.scale_factor());
+        let app_runner = self.app_loader.load()?;
+
         Ok(RunState {
             app_runner,
             dpi_scale,
@@ -399,7 +392,7 @@ impl BackendSystem for WinitBackend {
             let symbol = CString::new(s).unwrap();
             ctx.get_proc_address(symbol.as_c_str()).cast()
         })
-        .unwrap();
+            .unwrap();
         Box::new(backend)
     }
 
