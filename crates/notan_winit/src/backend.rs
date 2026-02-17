@@ -188,8 +188,11 @@ impl RunState {
             }
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
                 if let Some(win) = &mut b.window {
-                    self.dpi_scale = scale_factor;
-                    win.scale_factor = self.dpi_scale;
+                    if !win.high_dpi {
+                        //do nothing
+                        self.dpi_scale = scale_factor;
+                        win.scale_factor = self.dpi_scale;
+                    }
                 }
 
                 add_event(
@@ -392,7 +395,7 @@ impl BackendSystem for WinitBackend {
             let symbol = CString::new(s).unwrap();
             ctx.get_proc_address(symbol.as_c_str()).cast()
         })
-            .unwrap();
+        .unwrap();
         Box::new(backend)
     }
 

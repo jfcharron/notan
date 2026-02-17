@@ -11,8 +11,8 @@ struct State {
 fn main() -> Result<(), String> {
     let window_config = WindowConfig::default()
         .set_size(960, 540)
-        .set_high_dpi(true)
-        .set_fullscreen(true);
+        .set_resizable(true)
+        .set_high_dpi(true);
     notan::init_with(setup)
         .add_config(window_config)
         .add_config(DrawConfig)
@@ -53,8 +53,8 @@ fn draw_size(draw: &mut Draw, font: &Font, bounds: Rect) {
         (bounds.max_x() + 10.0, bounds.y),
         (bounds.max_x() + 10.0, bounds.max_y()),
     )
-        .width(2.0)
-        .color(Color::WHITE);
+    .width(2.0)
+    .color(Color::WHITE);
 
     draw.text(font, &format!("{}px", bounds.height))
         .position(bounds.max_x() + 20.0, bounds.center_y())
@@ -66,8 +66,8 @@ fn draw_size(draw: &mut Draw, font: &Font, bounds: Rect) {
         (bounds.x, bounds.max_y() + 10.0),
         (bounds.max_x(), bounds.max_y() + 10.0),
     )
-        .width(2.0)
-        .color(Color::WHITE);
+    .width(2.0)
+    .color(Color::WHITE);
 
     draw.text(font, &format!("{:.2}px", bounds.width))
         .position(bounds.center_x(), bounds.max_y() + 20.0)

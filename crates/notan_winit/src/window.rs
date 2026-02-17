@@ -20,6 +20,7 @@ pub struct WinitWindowBackend {
     title: String,
     use_touch_as_mouse: bool,
     pub(crate) frame_requested: bool,
+    pub(crate) high_dpi: bool,
 }
 
 impl WindowBackend for WinitWindowBackend {
@@ -346,7 +347,11 @@ impl WinitWindowBackend {
             gl_manager.set_cursor_hittest(false)?;
         }
 
-        let scale_factor = if config.high_dpi { 1.0 } else { gl_manager.scale_factor() };
+        let scale_factor = if config.high_dpi {
+            1.0
+        } else {
+            gl_manager.scale_factor()
+        };
         if config.fullscreen {
             gl_manager.set_fullscreen(config.fullscreen);
         }
@@ -371,6 +376,7 @@ impl WinitWindowBackend {
             title,
             use_touch_as_mouse: false,
             frame_requested: false,
+            high_dpi: config.high_dpi,
         })
     }
 
